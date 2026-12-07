@@ -1,4 +1,5 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
+use dxf::enums::Units;
 use dxf::entities::EntityType;
 use dxf::{Drawing, Point};
 use serde::{Deserialize, Serialize};
@@ -44,25 +45,18 @@ pub struct SimilarityTransform {
 impl SimilarityTransform {
     pub fn from_lines(source: &Line2D, target: &Line2D) -> Result<Self, String> {
         let len_src = source.length();
-        // let len_dst = target.length();
+        let len_dst = target.length();
 
         if len_src == 0.0 {
             return Err("変換元の始点と終点が同じ座標（長さ0）のため変換できません".into());
         }
 
-        // let scale = len_dst / len_src;
-        let scale = 1.0 / 1000.0;
+        let scale = len_dst / len_src;
         let delta_theta = target.angle() - source.angle();
 
         Ok(Self {
-            origin_from: Point2D {
-                x: source.start.x / scale,
-                y: source.start.y / scale,
-            },
-            origin_to: Point2D {
-                x: target.start.x / 1.0,
-                y: target.start.y / 1.0,
-            },
+            origin_from: source.start,
+            origin_to: target.start,
             scale,
             cos_theta: delta_theta.cos(),
             sin_theta: delta_theta.sin(),
@@ -71,14 +65,14 @@ impl SimilarityTransform {
     }
 
     pub fn apply_to_xy(&self, x: f64, y: f64) -> (f64, f64) {
-        let sx = x * self.scale;
-        let sy = y * self.scale;
+        let dx = x - self.origin_from.x;
+        let dy = y - self.origin_from.y;
 
-        let tx = sx - self.origin_from.x;
-        let ty = sy - self.origin_from.y;
+        let sx = dx * self.scale;
+        let sy = dy * self.scale;
 
-        let rx = tx * self.cos_theta - ty * self.sin_theta;
-        let ry = tx * self.sin_theta + ty * self.cos_theta;
+        let rx = sx * self.cos_theta - sy * self.sin_theta;
+        let ry = sx * self.sin_theta + sy * self.cos_theta;
 
         (rx + self.origin_to.x, ry + self.origin_to.y)
     }
@@ -104,21 +98,11 @@ pub struct AffineParams {
     pub ty: f64,        // Y平行移動
 }
 
-#[tauri::command]
-fn set_scale(scale: f64) {
-    // スケールを設定する処理をここに実装
-    println!("スケールが設定されました: {}", scale);
-}
-
 /// 1. DXFファイルをテキストとして読み込む
 #[tauri::command]
 fn read_dxf_text(file_path: String) -> Result<String, String> {
     fs::read_to_string(&file_path).map_err(|e| format!("ファイル読込エラー: {}", e))
 }
-// async fn load_file_content(path: String) -> Result<String, String> {
-//     fs::read_to_string(&path).map_err(|e| e.to_string())
-// }
-
 /// 2. DXFテキストを変換し、変換後のDXFテキストを返す
 #[tauri::command]
 fn transform_dxf_text(
@@ -131,7 +115,7 @@ fn transform_dxf_text(
         Drawing::load(&mut cursor).map_err(|e| format!("DXFパースエラー: {}", e))?;
 
     let transform = SimilarityTransform::from_lines(&source_line, &target_line)?;
-
+    drawing.header.default_drawing_units = Units::Meters; // 単位をメートルに設定
     for entity in drawing.entities_mut() {
         match entity.specific {
             EntityType::Line(ref mut line) => {
@@ -187,9 +171,7 @@ pub fn run() {
             read_dxf_text,
             transform_dxf_text,
             save_dxf_text,
-            set_scale
         ])
-        .invoke_handler(tauri::generate_handler![read_dxf_text, save_dxf_text, transform_dxf_text])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
