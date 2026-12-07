@@ -19,9 +19,6 @@ export function App() {
   const [dstEndX, setDstEndX] = useState<string>('150');
   const [dstEndY, setDstEndY] = useState<string>('150');
 
-  // CAD図の縮尺
-  const [scale, setScale] = useState<string>('1000');
-
   // 1. DXFファイルを開く
   const handleOpenDxf = async () => {
     try {
@@ -162,7 +159,7 @@ export function App() {
 
         {/* 変換先の座標 */}
         <fieldset style={{ padding: '12px', borderRadius: '6px', border: '1px solid #ccc' }}>
-          <legend style={{ fontWeight: 'bold' }}>変換先の基準線 (m)</legend>
+          <legend style={{ fontWeight: 'bold' }}>変換先の基準線 (ｍ)</legend>
           <div style={{ marginBottom: '8px' }}>
             <label>始点 X: </label>
             <input type="number" value={dstStartX} onChange={(e) => setDstStartX(e.target.value)} style={{ width: '80px', marginRight: '12px' }} />
@@ -176,12 +173,6 @@ export function App() {
             <input type="number" value={dstEndY} onChange={(e) => setDstEndY(e.target.value)} style={{ width: '80px' }} />
           </div>
         </fieldset>
-      </div>
-
-      {/* 縮尺の設定 */}
-      <div style={{ marginBottom: '20px' }}>
-        <label style={{ fontWeight: 'bold' }}>縮尺設定:</label>
-        <input type="number" value={scale} onChange={(e) => invoke("setScale", { scale: Number(e.target.value) })} style={{ width: '80px', marginLeft: '12px' }} />
       </div>
 
       {/* DXFテキスト表示エリア（2列） */}
