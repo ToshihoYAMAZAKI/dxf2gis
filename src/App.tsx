@@ -19,6 +19,9 @@ export function App() {
   const [dstEndX, setDstEndX] = useState<string>('150');
   const [dstEndY, setDstEndY] = useState<string>('150');
 
+  // CAD図の縮尺
+  const [scale, setScale] = useState<string>('1000');
+
   // 1. DXFファイルを開く
   const handleOpenDxf = async () => {
     try {
@@ -114,28 +117,6 @@ export function App() {
     }
   };
 
-// 共通の読み取り専用ボックスのスタイル
-  // const viewerStyle: React.CSSProperties = {
-  //   width: '100%',
-  //   height: '40vh',
-  //   border: '1px solid #ccc',
-  //   borderRadius: '4px',
-  //   padding: '10px',
-  //   overflow: 'auto',
-  //   whiteSpace: 'pre-wrap',
-  //   fontFamily: 'monospace',
-  //   fontSize: '12px',
-  //   wordBreak: 'break-all',
-  //   backgroundColor: '#f9f9f9',
-  //   boxSizing: 'border-box',
-  // };
-
-  // const inputStyle: React.CSSProperties = {
-  //   width: '80px',
-  //   marginLeft: '4px',
-  //   marginRight: '12px',
-  // };
-
   return (
     <div style={{ padding: '20px', fontFamily: 'sans-serif', maxWidth: '1000px', margin: '0 auto' }}>
       <h2>DXF 座標変換ツール</h2>
@@ -164,7 +145,7 @@ export function App() {
       <div style={{ display: 'flex', gap: '24px', marginBottom: '20px', flexWrap: 'wrap' }}>
         {/* 変換元の座標 */}
         <fieldset style={{ padding: '12px', borderRadius: '6px', border: '1px solid #ccc' }}>
-          <legend style={{ fontWeight: 'bold' }}>変換元の基準線</legend>
+          <legend style={{ fontWeight: 'bold' }}>変換元の基準線 (mm)</legend>
           <div style={{ marginBottom: '8px' }}>
             <label>始点 X: </label>
             <input type="number" value={srcStartX} onChange={(e) => setSrcStartX(e.target.value)} style={{ width: '80px', marginRight: '12px' }} />
@@ -181,7 +162,7 @@ export function App() {
 
         {/* 変換先の座標 */}
         <fieldset style={{ padding: '12px', borderRadius: '6px', border: '1px solid #ccc' }}>
-          <legend style={{ fontWeight: 'bold' }}>変換先の基準線</legend>
+          <legend style={{ fontWeight: 'bold' }}>変換先の基準線 (m)</legend>
           <div style={{ marginBottom: '8px' }}>
             <label>始点 X: </label>
             <input type="number" value={dstStartX} onChange={(e) => setDstStartX(e.target.value)} style={{ width: '80px', marginRight: '12px' }} />
@@ -195,6 +176,12 @@ export function App() {
             <input type="number" value={dstEndY} onChange={(e) => setDstEndY(e.target.value)} style={{ width: '80px' }} />
           </div>
         </fieldset>
+      </div>
+
+      {/* 縮尺の設定 */}
+      <div style={{ marginBottom: '20px' }}>
+        <label style={{ fontWeight: 'bold' }}>縮尺設定:</label>
+        <input type="number" value={scale} onChange={(e) => invoke("setScale", { scale: Number(e.target.value) })} style={{ width: '80px', marginLeft: '12px' }} />
       </div>
 
       {/* DXFテキスト表示エリア（2列） */}
